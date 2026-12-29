@@ -36,26 +36,34 @@
 <script>
 // 1. Qoidalar: shablon va 3 tildagi izoh
 const rules = [
-  [/parol|password|sms[ -]?(kod|code)|пароль|код из смс|смс[ -]?код/i, [
+  [/parol|password|pin[ -]?kod|cvv|sms[ -]?(kod|code)|пароль|код из смс|смс[ -]?код|verification code/i, [
     "Maxfiy ma’lumot so‘ralyapti. Hech kimga yubormang.",
     "Запрашивают секретные данные. Никому не отправляйте.",
     "Asks for secret data. Don’t send it to anyone."]],
-  [/shoshiling|zudlik|urgent|immediately|срочно|немедленно/i, [
+  [/shoshiling|zudlik|urgent|immediately|срочно|немедленно|24 (soat|часа|hours)/i, [
     "Shoshirishga urinish. Rasmiy manbadan tekshiring.",
     "Вас торопят. Проверьте через официальный источник.",
     "Tries to rush you. Check with an official source."]],
+  [/bloklan|заблокир|blocked|suspended/i, [
+    "Bloklash bilan qo‘rqitish. Rasmiy raqamga qo‘ng‘iroq qiling.",
+    "Пугают блокировкой. Позвоните по официальному номеру.",
+    "Threatens to block you. Call the official number."]],
   [/http:\/\//i, [
-    "Himoyalanmagan havola (http). Unga ma’lumot kiritmang.",
-    "Незащищённая ссылка (http). Не вводите там данные.",
-    "Unsecured link (http). Don’t enter data there."]],
+    "Himoyalanmagan havola (http). Ma’lumot kiritmang.",
+    "Незащищённая ссылка (http). Не вводите данные.",
+    "Unsecured link (http). Don’t enter data."]],
   [/https?:\/\/\d+\.\d+\.\d+\.\d+/i, [
-    "Havolada IP manzil. Havolani ochmang.",
-    "В ссылке IP-адрес. Не открывайте её.",
-    "The link uses an IP address. Don’t open it."]],
-  [/yutuq|yutdingiz|sovg|выигр|подар|приз|you(’|')?ve won|you won|prize|gift/i, [
-    "Yutuq yoki sovg‘a va’dasi. Pul yoki karta ma’lumoti bermang.",
-    "Обещают выигрыш или подарок. Не давайте деньги и данные карты.",
-    "Promises a prize or gift. Don’t give money or card details."]]
+    "Havolada IP manzil. Ochmang.",
+    "В ссылке IP-адрес. Не открывайте.",
+    "Link uses an IP address. Don’t open it."]],
+  [/\b(bit\.ly|tinyurl\.com|cutt\.ly|is\.gd)\//i, [
+    "Qisqartirilgan havola. Qayerga olib borishi ko‘rinmaydi.",
+    "Сокращённая ссылка. Не видно, куда она ведёт.",
+    "Shortened link. You can’t see where it goes."]],
+  [/yutuq|yutdingiz|sovg|выигр|подар|приз|you won|prize|gift/i, [
+    "Yutuq yoki sovg‘a va’dasi. Karta ma’lumoti bermang.",
+    "Обещают приз. Не давайте данные карты.",
+    "Promises a prize. Don’t give card details."]]
 ];
 
 // 2. Xavf darajalari
