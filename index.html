@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="uz">
+<html lang="uz" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fishing tekshiruvchi</title>
 <style>
@@ -48,22 +49,22 @@ const rules = [
     "Bloklash bilan qo‘rqitish. Rasmiy raqamga qo‘ng‘iroq qiling.",
     "Пугают блокировкой. Позвоните по официальному номеру.",
     "Threatens to block you. Call the official number."]],
-  [/http:\/\//i, [
-    "Himoyalanmagan havola (http). Ma’lumot kiritmang.",
-    "Незащищённая ссылка (http). Не вводите данные.",
-    "Unsecured link (http). Don’t enter data."]],
-  [/https?:\/\/\d+\.\d+\.\d+\.\d+/i, [
-    "Havolada IP manzil. Ochmang.",
-    "В ссылке IP-адрес. Не открывайте.",
-    "Link uses an IP address. Don’t open it."]],
   [/\b(bit\.ly|tinyurl\.com|cutt\.ly|is\.gd)\//i, [
     "Qisqartirilgan havola. Qayerga olib borishi ko‘rinmaydi.",
     "Сокращённая ссылка. Не видно, куда она ведёт.",
     "Shortened link. You can’t see where it goes."]],
-  [/yutuq|yutdingiz|sovg|выигр|подар|приз|you won|prize|gift/i, [
-    "Yutuq yoki sovg‘a va’dasi. Karta ma’lumoti bermang.",
-    "Обещают приз. Не давайте данные карты.",
-    "Promises a prize. Don’t give card details."]]
+  [/http:\/\//i, [
+    "Himoyalanmagan havola (http). Unga ma’lumot kiritmang.",
+    "Незащищённая ссылка (http). Не вводите там данные.",
+    "Unsecured link (http). Don’t enter data there."]],
+  [/https?:\/\/\d+\.\d+\.\d+\.\d+/i, [
+    "Havolada IP manzil. Havolani ochmang.",
+    "В ссылке IP-адрес. Не открывайте её.",
+    "The link uses an IP address. Don’t open it."]],
+  [/yutuq|yutdingiz|sovg|выигр|подар|приз|you(’|')?ve won|you won|prize|gift/i, [
+    "Yutuq yoki sovg‘a va’dasi. Pul yoki karta ma’lumoti bermang.",
+    "Обещают выигрыш или подарок. Не давайте деньги и данные карты.",
+    "Promises a prize or gift. Don’t give money or card details."]]
 ];
 
 // 2. Xavf darajalari
@@ -91,7 +92,7 @@ function check() {
     return;
   }
   const found = rules.filter(([r]) => r.test(input.value));
-  const key = found.length === 0 ? "low" : found.length === 1 ? "medium" : "high";
+  const key = found.length === 0 ? "low" : found.length > 1 || found.includes(rules[0]) ? "high" : "medium";
   icon.textContent = levels[key][0];
   level.textContent = levels[key][1];
   level.className = key === "high" ? "high blink" : key === "medium" ? "medium" : "";
