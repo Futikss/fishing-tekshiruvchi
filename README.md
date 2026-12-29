@@ -18,4 +18,4 @@ xabar yoki havolani aniqlay olmasligi mumkin.
 "Past" natija xavfsiz degani emas.
 
 ## Texnologiyalar
-HTML, CSS, JavaScript. AI (Claude) yordamida yaratildi.
+HTML, CSS, JavaScript.
