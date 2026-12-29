@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fishing tekshiruvchi</title>
+<style>
+  body { margin:0; background:#000; color:#00ff66; font-family:Consolas,monospace; }
+  canvas { position:fixed; inset:0; z-index:-1; }
+  main { max-width:520px; margin:24px auto; padding:16px; background:rgba(0,0,0,.88); }
+  h1 { text-align:center; text-shadow:0 0 10px #00ff66; }
+  textarea, button { width:100%; box-sizing:border-box; font:inherit; border:2px solid #00ff66; border-radius:6px; }
+  textarea { background:#000; color:#00ff66; padding:10px; box-shadow:0 0 10px #00ff66; }
+  button { margin-top:14px; padding:12px; background:#00ff66; color:#000; font-weight:bold; cursor:pointer; }
+  #icon { font-size:80px; text-align:center; margin-top:16px; }
+  #level { text-align:center; white-space:pre-line; }
+  li { margin-bottom:14px; white-space:pre-line; }
+  .medium { color:#ffd500; }
+  .high { color:#ff2b2b; }
+  .blink { animation:blink 1s step-start infinite; }
+  @keyframes blink { 50% { opacity:.15; } }
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<main>
+  <h1>Fishing tekshiruvchi</h1>
+  <textarea id="text" rows="8" placeholder="Shubhali xatni kiriting / Вставьте письмо / Paste the message"></textarea>
+  <button onclick="check()">Tekshirish / Проверить / Check</button>
+  <div aria-live="polite">
+    <div id="icon"></div>
+    <h2 id="level"></h2>
+    <ul id="result"></ul>
+  </div>
+</main>
+<script>
+// 1. Qoidalar: shablon va 3 tildagi izoh
+const rules = [
+  [/parol|password|sms[ -]?(kod|code)|пароль|код из смс|смс[ -]?код/i, [
+    "Maxfiy ma’lumot so‘ralyapti. Hech kimga yubormang.",
+    "Запрашивают секретные данные. Никому не отправляйте.",
+    "Asks for secret data. Don’t send it to anyone."]],
+  [/shoshiling|zudlik|urgent|immediately|срочно|немедленно/i, [
+    "Shoshirishga urinish. Rasmiy manbadan tekshiring.",
+    "Вас торопят. Проверьте через официальный источник.",
+    "Tries to rush you. Check with an official source."]],
+  [/http:\/\//i, [
+    "Himoyalanmagan havola (http). Unga ma’lumot kiritmang.",
+    "Незащищённая ссылка (http). Не вводите там данные.",
+    "Unsecured link (http). Don’t enter data there."]],
+  [/https?:\/\/\d+\.\d+\.\d+\.\d+/i, [
+    "Havolada IP manzil. Havolani ochmang.",
+    "В ссылке IP-адрес. Не открывайте её.",
+    "The link uses an IP address. Don’t open it."]],
+  [/yutuq|yutdingiz|sovg|выигр|подар|приз|you(’|')?ve won|you won|prize|gift/i, [
+    "Yutuq yoki sovg‘a va’dasi. Pul yoki karta ma’lumoti bermang.",
+    "Обещают выигрыш или подарок. Не давайте деньги и данные карты.",
+    "Promises a prize or gift. Don’t give money or card details."]]
+];
+
+// 2. Xavf darajalari
+const levels = {
+  low:    ["✅", "Xavf darajasi: past\nУровень риска: низкий\nRisk level: low"],
+  medium: ["❓", "Xavf darajasi: o‘rta\nУровень риска: средний\nRisk level: medium"],
+  high:   ["⚠️", "Xavf darajasi: yuqori\nУровень риска: высокий\nRisk level: high"]
+};
+const safeNote = [
+  "Belgi topilmadi (bu xavfsiz degani emas).",
+  "Признаки не найдены (это не значит, что безопасно).",
+  "No signs found (this doesn’t mean it’s safe)."];
+
+const input = document.getElementById("text");
+const icon = document.getElementById("icon");
+const level = document.getElementById("level");
+const result = document.getElementById("result");
+
+// 3. Tekshirish
+function check() {
+  result.textContent = "";
+  if (!input.value.trim()) {
+    icon.textContent = ""; level.className = "";
+    level.textContent = "Avval xatni kiriting\nСначала вставьте текст\nPaste a message first";
+    return;
+  }
+  const found = rules.filter(([r]) => r.test(input.value));
+  const key = found.length === 0 ? "low" : found.length === 1 ? "medium" : "high";
+  icon.textContent = levels[key][0];
+  level.textContent = levels[key][1];
+  level.className = key === "high" ? "high blink" : key === "medium" ? "medium" : "";
+  icon.className = key === "high" ? "blink" : "";
+  result.className = key === "high" ? "high" : "";
+  const notes = found.length ? found.map(f => f[1]) : [safeNote];
+  notes.forEach(n => {
+    result.appendChild(document.createElement("li")).textContent = n.join("\n");
+  });
+}
+
+// 4. Yashil harflar oqimi
+const canvas = document.getElementById("rain");
+const ctx = canvas.getContext("2d");
+let drops = [];
+function resize() {
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  drops = Array(Math.ceil(innerWidth / 16)).fill(0).map(() => Math.random() * innerHeight / 16);
+}
+function rain() {
+  ctx.fillStyle = "rgba(0,0,0,0.08)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#00ff66";
+  ctx.font = "16px monospace";
+  drops.forEach((y, i) => {
+    ctx.fillText(Math.random() < 0.5 ? "0" : "1", i * 16, y * 16);
+    drops[i] = y * 16 > canvas.height && Math.random() > 0.97 ? 0 : y + 1;
+  });
+}
+addEventListener("resize", resize);
+resize();
+setInterval(rain, 60);
+</script>
+</body>
+</html>
